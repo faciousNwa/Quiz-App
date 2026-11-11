@@ -42,7 +42,9 @@ export default function App() {
 
   // Settings
   const initialSettings = useMemo(() => loadSettings(), []);
-  const [soundEnabled, setSoundEnabled] = useState(initialSettings.soundEnabled);
+  const [soundEnabled, setSoundEnabled] = useState(
+    initialSettings.soundEnabled,
+  );
   const [theme, setTheme] = useState(initialSettings.theme);
   const [isZenMode, setIsZenMode] = useState(initialSettings.isZenMode);
   const [timerDuration] = useState(initialSettings.timerDuration || 15);
@@ -91,16 +93,20 @@ export default function App() {
         setAchievements(updated);
         soundFx.playAchievement();
         const found = ALL_ACHIEVEMENTS.find((a) => a.id === id);
-        showToast(`🏆 Achievement Unlocked: ${found ? found.title : "New Honor"}!`, "success");
+        showToast(
+          `🏆 Achievement Unlocked: ${found ? found.title : "New Honor"}!`,
+          "success",
+        );
       }
     },
-    [showToast]
+    [showToast],
   );
 
   // Global Keyboard shortcuts listener
   useEffect(() => {
     const handleGlobalKey = (e) => {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
+        return;
 
       if (e.key === "?") {
         e.preventDefault();
@@ -186,9 +192,15 @@ export default function App() {
 
         setActiveQuestions(devQuestions);
         setScreen("quiz");
-        showToast(`Loaded ${devQuestions.length} software engineering questions! 💻`, "success");
+        showToast(
+          `Loaded ${devQuestions.length} software engineering questions! 💻`,
+          "success",
+        );
       } catch (err) {
-        showToast(err.message || "Failed to load developer questions.", "error");
+        showToast(
+          err.message || "Failed to load developer questions.",
+          "error",
+        );
       } finally {
         setIsLoading(false);
       }
@@ -200,7 +212,7 @@ export default function App() {
       if (!navigator.onLine) {
         showToast(
           "You're offline. Switch to Developer or Custom mode to play without internet.",
-          "error"
+          "error",
         );
         return;
       }
@@ -218,14 +230,20 @@ export default function App() {
 
         setActiveQuestions(liveQuestions);
         setScreen("quiz");
-        showToast(`Loaded ${liveQuestions.length} live questions from OpenTDB! 🌐`, "success");
+        showToast(
+          `Loaded ${liveQuestions.length} live questions from OpenTDB! 🌐`,
+          "success",
+        );
       } catch (err) {
         showToast(
           `${err.message || "Could not reach live API."} Falling back to developer questions.`,
-          "error"
+          "error",
         );
         // Fallback to dev questions
-        const fallback = await getDeveloperQuestions({ topicId: "all-dev", amount: questionCount });
+        const fallback = await getDeveloperQuestions({
+          topicId: "all-dev",
+          amount: questionCount,
+        });
         setActiveQuestions(fallback);
         setScreen("quiz");
       } finally {
@@ -236,7 +254,10 @@ export default function App() {
 
     // Custom Deck Mode
     if (eligibleQuestions.length === 0) {
-      showToast("No questions found in your custom deck. Create one in the Deck Manager!", "error");
+      showToast(
+        "No questions found in your custom deck. Create one in the Deck Manager!",
+        "error",
+      );
       return;
     }
 
@@ -268,13 +289,17 @@ export default function App() {
     if (data.maxStreak >= 10) tryUnlockAchievement("streak_10");
     if (data.score >= 1000) tryUnlockAchievement("score_1000");
 
-    const allCorrect = data.userAnswers.length >= 5 && data.userAnswers.every((a) => a.isCorrect);
+    const allCorrect =
+      data.userAnswers.length >= 5 &&
+      data.userAnswers.every((a) => a.isCorrect);
     if (allCorrect) tryUnlockAchievement("perfect_100");
 
     if (questionSource === "live") tryUnlockAchievement("live_explorer");
 
     // Speed demon check
-    const answeredFast = data.userAnswers.some((a) => a.isCorrect && a.pointsEarned > 200);
+    const answeredFast = data.userAnswers.some(
+      (a) => a.isCorrect && a.pointsEarned > 200,
+    );
     if (answeredFast) tryUnlockAchievement("speed_demon");
 
     setScreen("result");
@@ -296,8 +321,10 @@ export default function App() {
     setBookmarks(updated);
     const isNowBookmarked = updated.includes(id);
     showToast(
-      isNowBookmarked ? "Question saved to bookmarks ⭐" : "Question removed from bookmarks",
-      "info"
+      isNowBookmarked
+        ? "Question saved to bookmarks ⭐"
+        : "Question removed from bookmarks",
+      "info",
     );
   };
 
@@ -337,9 +364,16 @@ export default function App() {
     });
 
     const accuracy =
-      totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+      totalQuestions > 0
+        ? Math.round((totalCorrect / totalQuestions) * 100)
+        : 0;
 
-    return { highScore, bestStreak, accuracy, totalQuizzes: statsHistory.length };
+    return {
+      highScore,
+      bestStreak,
+      accuracy,
+      totalQuizzes: statsHistory.length,
+    };
   }, [statsHistory]);
 
   return (
@@ -435,7 +469,7 @@ export default function App() {
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}
       />
-
+      {/* Testing a quick edit/update to see if it works */}
       {/* Toast Notification */}
       <Toast toast={toast} onClose={() => setToast(null)} />
     </div>
